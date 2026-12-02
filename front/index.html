@@ -3,147 +3,363 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Calendario electoral</title>
+    <title>Calendario electoral · CECADUS</title>
     <meta
       name="description"
-      content="Calcula calendarios electorales de delegación de grupo, curso y consejo de departamento, muestra las fechas tras pulsar calcular y descarga el PDF ya cumplimentado."
+      content="Calcula calendarios electorales de delegación de grupo, curso y consejo de departamento, visualiza los plazos en cronograma o calendario mensual y descarga el PDF ya cumplimentado."
     >
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     >
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <main class="page">
-      <header class="panel masthead">
-        <img class="brand-logo" src="./assets/logo-cecadus.svg" alt="CECADUS Comisión Electoral">
-        <div class="masthead-copy">
-          <span class="eyebrow">CECADUS</span>
-          <h1>Calendario electoral</h1>
-          <p class="lede">
-            Calcula el calendario para delegación de grupo, de curso o de consejo de departamento,
-            visualiza las fechas en la web y descarga la plantilla PDF cumplimentada.
-          </p>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <div class="brand-badge">
+            <img class="brand-logo" src="./assets/logo-cecadus.svg" alt="CECADUS Comisión Electoral">
+          </div>
+          <div class="brand-copy">
+            <div class="brand-kicker">
+              <span class="brand-dot" aria-hidden="true"></span>
+              <span>CECADUS · Universidad de Sevilla</span>
+            </div>
+            <h1>Calendario electoral</h1>
+            <p class="brand-subtitle">
+              Cálculo oficial de plazos para Delegación de Grupo, de Curso y Consejo de Departamento con exportación directa a plantilla PDF.
+            </p>
+          </div>
         </div>
+
+        <nav class="topbar-links" aria-label="Normativa electoral de referencia">
+          <a
+            class="norm-link"
+            href="https://www.us.es/sites/default/files/2019-05/rgreus_0.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>RGREUS</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+          <a
+            class="norm-link"
+            href="https://www.us.es/sites/default/files/secretaria-general/consulta-us/2022_05_Reglamento_Elecciones_Organos_Representacion_Estudiantil_US.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>REOREUS</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 17 17 7"></path>
+              <path d="M7 7h10v10"></path>
+            </svg>
+          </a>
+        </nav>
       </header>
 
-      <section class="panel">
-        <div class="section-heading">
-          <span class="section-kicker">Entrada</span>
-          <h2>Datos del proceso</h2>
-        </div>
-
-        <form data-calendar-form novalidate>
-          <div class="field">
-            <label for="calendar-type">Tipo de calendario</label>
-            <select id="calendar-type">
-              <option value="group">Delegación de Grupo</option>
-              <option value="course">Delegación de Curso</option>
-              <option value="department">Elecciones a Consejo de Departamento</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="academic-year">Curso académico</label>
-            <input
-              id="academic-year"
-              name="academic-year"
-              type="text"
-              readonly
-            >
-            <small><a data-calendar-source href="https://www.us.es/calendario-academico">Calendarios académicos de la US</a></small>
-          </div>
-
-          <div class="field">
-            <label for="calculation-mode">Criterio de cómputo</label>
-            <select id="calculation-mode">
-              <option value="minimum">Plazos mínimos</option>
-              <option value="maximum">Plazos máximos</option>
-            </select>
-            <small>
-              El criterio se aplica a los tramos abiertos del procedimiento. Los mínimos legales
-              fijos se mantienen completos.
-            </small>
-          </div>
-
-          <div class="field">
-            <label for="convocation-date">Fecha de convocatoria</label>
-            <div class="date-control">
-              <input
-                id="convocation-date"
-                name="convocation-date"
-                type="text"
-                placeholder="dd/mm/aaaa"
-                inputmode="numeric"
-                autocomplete="off"
-              >
-              <button type="button" class="picker-trigger" data-picker-button="convocation">Calendario</button>
-              <input type="date" class="native-picker" data-native-picker="convocation" tabindex="-1" aria-hidden="true">
+      <main class="workspace">
+        <aside class="panel config-panel" aria-label="Configuración del calendario electoral">
+          <div class="panel-header">
+            <div>
+              <span class="panel-eyebrow">Configuración</span>
+              <h2>Datos del proceso</h2>
             </div>
-            <small>
-              En plazos mínimos, al cambiar la convocatoria se propone la primera fecha de votación válida.
-              Después puedes modificarla.
-            </small>
+            <span class="panel-step-badge">Paso 1</span>
           </div>
 
-          <div class="field" data-voting-field>
-            <label>Fechas de votación</label>
-            <div class="builder-shell">
-              <div class="builder-actions">
-                <button type="button" class="secondary small" data-add-voting>Añadir fecha de votación</button>
+          <form class="config-form" data-calendar-form novalidate>
+            <div class="field-group">
+              <label class="field-label" for="calendar-type">Tipo de calendario</label>
+              <select class="sr-only-control" id="calendar-type">
+                <option value="group">Delegación de Grupo</option>
+                <option value="course">Delegación de Curso</option>
+                <option value="department">Elecciones a Consejo de Departamento</option>
+              </select>
+
+              <div class="type-selector" data-type-selector role="radiogroup" aria-label="Tipo de calendario">
+                <button type="button" class="type-card" data-type-option="group" data-selected="true">
+                  <span class="type-card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                  </span>
+                  <span class="type-card-body">
+                    <strong>Delegación de Grupo</strong>
+                    <span>Censo provisional, unidad de acto y resultados</span>
+                  </span>
+                  <span class="type-card-check" aria-hidden="true"></span>
+                </button>
+
+                <button type="button" class="type-card" data-type-option="course" data-selected="false">
+                  <span class="type-card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                      <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                  </span>
+                  <span class="type-card-body">
+                    <strong>Delegación de Curso</strong>
+                    <span>Convocatoria directa a unidad de acto</span>
+                  </span>
+                  <span class="type-card-check" aria-hidden="true"></span>
+                </button>
+
+                <button type="button" class="type-card" data-type-option="department" data-selected="false">
+                  <span class="type-card-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 21h18"></path>
+                      <path d="M5 21V7l7-4 7 4v14"></path>
+                      <path d="M9 21v-6h6v6"></path>
+                    </svg>
+                  </span>
+                  <span class="type-card-body">
+                    <strong>Consejo de Departamento</strong>
+                    <span>Campaña, voto anticipado y jornada única</span>
+                  </span>
+                  <span class="type-card-check" aria-hidden="true"></span>
+                </button>
               </div>
-              <div class="range-list" data-voting-list></div>
             </div>
-            <small data-voting-help>
-              Puedes introducir entre 1 y 5 jornadas de votación. Se rellenarán juntas en una sola casilla del PDF o en la plantilla ampliada cuando haya varias fechas.
-            </small>
-          </div>
 
-          <div class="field">
-            <label>Días inhábiles adicionales</label>
-            <div class="builder-shell">
-              <div class="builder-actions">
-                <button type="button" class="secondary small" data-add-single>Añadir fecha</button>
-                <button type="button" class="secondary small" data-add-range>Añadir rango</button>
+            <div class="field-group">
+              <label class="field-label" for="calculation-mode">Criterio de cómputo</label>
+              <select class="sr-only-control" id="calculation-mode">
+                <option value="minimum">Plazos mínimos</option>
+                <option value="maximum">Plazos máximos</option>
+              </select>
+
+              <div class="segmented-control" data-mode-selector role="radiogroup" aria-label="Criterio de cómputo">
+                <button type="button" class="segment-btn" data-mode-option="minimum" data-selected="true">
+                  Plazos mínimos
+                </button>
+                <button type="button" class="segment-btn" data-mode-option="maximum" data-selected="false">
+                  Plazos máximos
+                </button>
               </div>
-              <div class="range-list" data-excluded-list></div>
+              <p class="field-hint">
+                Se aplica a los tramos abiertos del procedimiento; los mínimos legales fijos se mantienen completos.
+              </p>
             </div>
-            <small>
-              Puedes combinar fechas sueltas y varios rangos. Todas se excluyen del cómputo como
-              días inhábiles adicionales.
-            </small>
+
+            <div class="field-group">
+              <div class="two-col-fields">
+                <div class="sub-field">
+                  <label class="field-label" for="convocation-date">Convocatoria</label>
+                  <div class="date-control">
+                    <input
+                      id="convocation-date"
+                      name="convocation-date"
+                      type="text"
+                      placeholder="dd/mm/aaaa"
+                      inputmode="numeric"
+                      autocomplete="off"
+                    >
+                    <button
+                      type="button"
+                      class="picker-trigger"
+                      data-picker-button="convocation"
+                      aria-label="Seleccionar fecha de convocatoria en el calendario"
+                      title="Abrir calendario"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                      </svg>
+                    </button>
+                    <input type="date" class="native-picker" data-native-picker="convocation" tabindex="-1" aria-hidden="true">
+                  </div>
+                </div>
+
+                <div class="sub-field">
+                  <label class="field-label" for="academic-year">Curso</label>
+                  <div class="readonly-control">
+                    <input
+                      id="academic-year"
+                      name="academic-year"
+                      type="text"
+                      readonly
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="source-banner" data-source-banner data-source-state="ok">
+                <span class="source-dot" aria-hidden="true"></span>
+                <a data-calendar-source href="https://www.us.es/calendario-academico" target="_blank" rel="noopener noreferrer">Calendarios académicos de la US</a>
+              </div>
+
+              <p class="field-hint">
+                En plazos mínimos, al cambiar la convocatoria se propone la primera fecha de votación válida.
+              </p>
+            </div>
+
+            <div class="field-group" data-voting-field>
+              <div class="group-header">
+                <div class="group-title-row">
+                  <label class="field-label">Fechas de votación</label>
+                  <span class="count-badge" data-voting-count>1 / 5</span>
+                </div>
+                <button type="button" class="btn-chip" data-add-voting>Añadir fecha de votación</button>
+              </div>
+              <div class="builder-list" data-voting-list></div>
+              <p class="field-hint" data-voting-help>
+                Puedes introducir entre 1 y 5 jornadas de votación. Se rellenarán juntas en una sola casilla del PDF o en la plantilla ampliada cuando haya varias fechas.
+              </p>
+            </div>
+
+            <div class="field-group">
+              <div class="group-header">
+                <label class="field-label">Días inhábiles adicionales</label>
+                <div class="group-actions">
+                  <button type="button" class="btn-chip" data-add-single>+ Fecha</button>
+                  <button type="button" class="btn-chip" data-add-range>+ Rango</button>
+                </div>
+              </div>
+              <div class="builder-list" data-excluded-list></div>
+              <p class="field-hint">
+                Combina fechas sueltas o rangos del centro; se suman a los festivos, vacaciones y exámenes oficiales de la US.
+              </p>
+            </div>
+
+            <div class="message" data-errors hidden role="alert"></div>
+
+            <div class="actions">
+              <button class="btn-primary" type="button" data-calculate>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="2" width="16" height="20" rx="2"></rect>
+                  <line x1="8" y1="6" x2="16" y2="6"></line>
+                  <line x1="8" y1="11" x2="10" y2="11"></line>
+                  <line x1="14" y1="11" x2="16" y2="11"></line>
+                  <line x1="8" y1="15" x2="10" y2="15"></line>
+                  <line x1="14" y1="15" x2="16" y2="15"></line>
+                </svg>
+                <span>Calcular calendario</span>
+              </button>
+              <div class="secondary-actions">
+                <button class="btn-secondary" type="button" data-download disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span data-download-label>Descargar PDF relleno</span>
+                </button>
+                <button class="btn-ghost" type="reset" title="Restablecer valores iniciales">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                  </svg>
+                  <span>Restablecer</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </aside>
+
+        <section class="panel output-panel" aria-label="Calendario electoral calculado">
+          <div class="panel-header output-header">
+            <div>
+              <span class="panel-eyebrow">Resultado</span>
+              <h2>Calendario calculado</h2>
+            </div>
+            <span class="status-pill" data-status-pill data-state="idle">Sin calcular</span>
           </div>
 
-          <div class="actions">
-            <button class="primary" type="button" data-calculate>Calcular</button>
-            <button class="secondary" type="button" data-download disabled>Descargar PDF relleno</button>
-            <button class="ghost" type="reset">Restablecer</button>
+          <div class="empty-state" data-empty-state>
+            <div class="empty-state-hero">
+              <div class="empty-icon" aria-hidden="true">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                  <path d="m9 16 2 2 4-4"></path>
+                </svg>
+              </div>
+              <p class="empty-calendar" data-output-placeholder>Completa los datos y pulsa Calcular.</p>
+              <p class="empty-subtext">
+                Al calcular obtendrás el cronograma por fases, una vista mensual interactiva con los días no lectivos de la US y la tabla lista para descargar en PDF.
+              </p>
+              <button type="button" class="btn-outline-accent" data-empty-calculate>
+                Calcular con la configuración actual
+              </button>
+            </div>
+
+            <div class="process-preview" data-process-preview></div>
           </div>
-        </form>
 
-        <div class="message" data-errors hidden></div>
-      </section>
+          <div class="results-shell" data-results-shell hidden>
+            <div class="summary-strip" data-summary-strip></div>
 
-      <section class="panel output-panel">
-        <div class="output-head">
-          <div>
-            <span class="section-kicker">Salida</span>
-            <h2>Calendario calculado</h2>
+            <div class="results-toolbar">
+              <div class="view-tabs" data-view-tabs role="tablist" aria-label="Formato de visualización">
+                <button type="button" class="view-tab" data-view-tab="timeline" data-active="true" role="tab" aria-selected="true">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"></line>
+                    <line x1="8" y1="12" x2="21" y2="12"></line>
+                    <line x1="8" y1="18" x2="21" y2="18"></line>
+                    <circle cx="4" cy="6" r="1"></circle>
+                    <circle cx="4" cy="12" r="1"></circle>
+                    <circle cx="4" cy="18" r="1"></circle>
+                  </svg>
+                  <span>Cronograma</span>
+                </button>
+                <button type="button" class="view-tab" data-view-tab="calendar" data-active="false" role="tab" aria-selected="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                  <span>Vista mensual</span>
+                </button>
+                <button type="button" class="view-tab" data-view-tab="table" data-active="false" role="tab" aria-selected="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                    <line x1="3" y1="9" x2="21" y2="9"></line>
+                    <line x1="3" y1="15" x2="21" y2="15"></line>
+                    <line x1="9" y1="3" x2="9" y2="21"></line>
+                  </svg>
+                  <span>Tabla resumen</span>
+                </button>
+              </div>
+
+              <div class="toolbar-utilities">
+                <button type="button" class="btn-utility" data-copy-schedule>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span data-copy-label>Copiar fechas</span>
+                </button>
+                <button type="button" class="btn-utility-accent" data-download-mirror>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="note" data-assumptions hidden></div>
+            <div class="calendar-display" data-output-body hidden data-active-view="timeline"></div>
           </div>
-          <span class="status-pill" data-status-pill data-state="idle">Sin calcular</span>
-        </div>
-
-        <div class="note" data-assumptions hidden></div>
-        <div class="empty-calendar" data-output-placeholder>Completa los datos y pulsa Calcular.</div>
-        <div class="calendar-display" data-output-body hidden></div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   </body>
 </html>
-
-
-

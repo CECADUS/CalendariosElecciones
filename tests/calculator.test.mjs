@@ -526,6 +526,37 @@ runTest("Navidad, exámenes y tercera convocatoria usan los días que correspond
   assert.equal(days.electoral.has("2027-01-07"), false);
 });
 
+runTest("el censo muestra un intervalo con nota al pie por Navidad y exámenes", () => {
+  for (const type of ["group", "department"]) {
+    const input = { type, convocationDate: "10/12/2026", calculationMode: "minimum" };
+    const schedule = calculateSchedule({ ...input, electionDate: asInput(suggestNextVotingDate(input)) });
+    const claims = eventById(schedule, "census_claim_period");
+    assert.equal(claims.pdfValue, "Del 11/12/26 al 26/01/27");
+    assert.equal(claims.webValue, claims.pdfValue);
+    assert.equal(claims.segments, undefined);
+    assert.equal(claims.footnote, "El plazo de reclamaciones al censo se interrumpe por las vacaciones de Navidad (19/12/26 al 06/01/27) y el periodo de exámenes (08/01/27 al 25/01/27).");
+    assert.equal(eventById(schedule, "definitive_census_publication").pdfValue, "27/01/27");
+  }
+});
+
+runTest("la nota del censo refleja solo las interrupciones de cada convocatoria", () => {
+  for (const [convocationDate, excludedDatesInput, expected] of [
+    ["03/11/2026", [], ""],
+    ["03/11/2026", [{ kind: "single", start: "07/11/2026" }], ""],
+    ["03/11/2026", [{ kind: "single", start: "06/11/2026" }], "los días inhábiles añadidos (06/11/26)"],
+    ["03/11/2026", [{ kind: "range", start: "06/11/2026", end: "10/11/2026" }], "los días inhábiles añadidos (06/11/26 al 10/11/26)"],
+    ["27/11/2026", [], "los festivos oficiales (07/12/26 al 08/12/26)"],
+    ["16/03/2027", [], "las vacaciones de Semana Santa (21/03/27 al 28/03/27)"],
+    ["05/04/2027", [], "la Feria de Sevilla (12/04/27 al 18/04/27)"],
+    ["12/12/2025", [], "las vacaciones de Navidad (20/12/25 al 06/01/26) y el periodo de exámenes (08/01/26 al 24/01/26)"],
+  ]) {
+    const input = { type: "group", convocationDate, excludedDatesInput, calculationMode: "minimum" };
+    const schedule = calculateSchedule({ ...input, electionDate: asInput(suggestNextVotingDate(input)) });
+    assert.equal(eventById(schedule, "census_claim_period").footnote,
+      expected ? `El plazo de reclamaciones al censo se interrumpe por ${expected}.` : "");
+  }
+});
+
 runTest("requiere cobertura oficial de todo el proceso, incluida la proclamación final", () => {
   const lastYear = Number(Object.keys(academicCalendars).sort().at(-1).slice(5));
   const unknown = { type: "course", convocationDate: `03/11/${lastYear}`, electionDate: `12/11/${lastYear}` };

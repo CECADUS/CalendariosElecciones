@@ -68,6 +68,7 @@ const TEMPLATE_CONFIG = {
   },
   group: {
     templatePath: "./templates/CalendarioGrupo.pdf",
+    footnote: { x: 56, y: 233, bottom: 76, maxWidth: 424 },
     yearBox: pxRect(497, 207, 112, 26),
     yearTextOffsetPx: { x: -4, y: -2 },
     cells: {
@@ -94,6 +95,7 @@ const TEMPLATE_CONFIG = {
   },
   group_multi: {
     templatePath: "./templates/CalendarioGrupo2.pdf",
+    footnote: { x: 56, y: 127, bottom: 76, maxWidth: 424 },
     yearBox: pxRect(497, 207, 112, 26),
     yearTextOffsetPx: { x: -4, y: -2 },
     cells: {
@@ -109,13 +111,14 @@ const TEMPLATE_CONFIG = {
   },
   department: {
     templatePath: "./templates/CalendarioDepartamento.pdf",
+    footnote: { x: 92, y: 160, bottom: 116, maxWidth: 424 },
     yearBox: null,
     yearTextOffsetPx: { x: 0, y: 0 },
     cells: {
       convocation: ptCell(-23, 633.1, 327.05, 24.6),
       provisional_census_publication: ptCell(-23, 607.66, 327.05, 24.6),
       census_publication_period: ptCell(-23, 582.34, 327.05, 24.6),
-      census_claim_period: ptCell(-23, 556.87, 327.05, 24.744),
+      census_claim_period: ptCell(92.5, 556.87, 96.9, 24.744),
       definitive_census_publication: ptCell(-23, 531.55, 327.05, 24.6),
       candidacy_submission_period: ptCell(-23, 498.78, 327.05, 37.32),
       provisional_candidatures_publication: ptCell(-23, 475.01, 327.05, 30),
@@ -197,14 +200,14 @@ async function ensureArialNarrow() {
   return fontLoader;
 }
 
-function wrapText(context, text, maxWidth) {
+function wrapText(text, maxWidth, measureWidth) {
   const words = text.split(" ");
   const lines = [];
   let current = "";
 
   for (const word of words) {
     const candidate = current ? `${current} ${word}` : word;
-    if (context.measureText(candidate).width <= maxWidth) {
+    if (measureWidth(candidate) <= maxWidth) {
       current = candidate;
       continue;
     }
@@ -318,7 +321,7 @@ async function renderTextImage(text, {
   const context = canvas.getContext("2d");
 
   context.font = `${fontStyle} ${baseFontSizePx}px "${fontFamily}"`;
-  const lines = wrapText(context, text, maxWidthPx - paddingPx * 2);
+  const lines = wrapText(text, maxWidthPx - paddingPx * 2, (line) => context.measureText(line).width);
   const fittedFontSizePx = fitFontSize(context, lines, baseFontSizePx, maxWidthPx - paddingPx * 2, fontFamily, fontStyle);
 
   context.font = `${fontStyle} ${fittedFontSizePx}px "${fontFamily}"`;
@@ -570,6 +573,25 @@ function unitaryActDistributionRatio(count) {
   return 1;
 }
 
+async function drawCensusFootnote(pdf, page, box, note) {
+  const size = 9;
+  const lineHeight = 11;
+  const font = await pdf.embedFont("Helvetica");
+  const lines = wrapText(`* ${note}`, box.maxWidth, (line) => font.widthOfTextAtSize(line, size));
+  let y = box.y;
+  let bottom = box.bottom;
+  for (const line of lines) {
+    if (y < bottom) {
+      // Las exclusiones añadidas pueden alargar la nota más allá del pie libre de la plantilla.
+      page = pdf.addPage([page.getWidth(), page.getHeight()]);
+      y = page.getHeight() - 56;
+      bottom = 56;
+    }
+    page.drawText(line, { x: box.x, y, font, size });
+    y -= lineHeight;
+  }
+}
+
 export async function generateFilledPdf(schedule) {
   const { PDFDocument } = await ensurePdfLib();
   const config = selectTemplateConfig(schedule);
@@ -596,6 +618,16 @@ export async function generateFilledPdf(schedule) {
         color: TEXT,
         paddingPx: 3,
       });
+      continue;
+    }
+
+    if (event.id === "census_claim_period") {
+      // Ajustar el intervalo al ancho de su celda sin partirlo entre dos líneas.
+      const label = event.pdfValue + (event.footnote ? "*" : "");
+      await drawStackedLines(pdf, page, [label], cell, { fontSizePt: fontSizeForEvent(event) });
+      if (event.footnote) {
+        await drawCensusFootnote(pdf, page, config.footnote, event.footnote);
+      }
       continue;
     }
 

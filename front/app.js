@@ -607,7 +607,15 @@ function renderLinkedSingleEntries(event) {
   `;
 }
 
+function renderCensusClaimDate(event) {
+  const marker = event.footnote
+    ? '<sup><a href="#census-claim-footnote" aria-label="Ver nota sobre el plazo de reclamaciones">*</a></sup>'
+    : "";
+  return `<span class="table-date">${event.webValue}${marker}</span>`;
+}
+
 function renderEventDate(event) {
+  if (event.id === "census_claim_period") return renderCensusClaimDate(event);
   if (event.segments) {
     return renderSegmentedBlocks(event.segments, event.webValue);
   }
@@ -983,6 +991,7 @@ function renderCalendarViewHtml(schedule) {
 }
 
 function formatTableDateHtml(event) {
+  if (event.id === "census_claim_period") return renderCensusClaimDate(event);
   if (event.segments) {
     return `<div class="table-date-list">${event.segments.map(({ start, end }) =>
       `<span class="table-date">${formatDateInput(start)} – ${formatDateInput(end)}</span>`,
@@ -1060,10 +1069,12 @@ function setActiveView(viewName) {
 
 function renderEvents(schedule) {
   renderSummaryStrip(schedule);
+  const footnote = schedule.events.find((event) => event.footnote)?.footnote;
   outputBody.innerHTML = [
     renderTimelineHtml(schedule),
     renderCalendarViewHtml(schedule),
     renderTableViewHtml(schedule),
+    footnote ? `<p class="schedule-footnote" id="census-claim-footnote" role="doc-footnote">* ${footnote}</p>` : "",
   ].join("");
 
   if (emptyState) {
@@ -1082,9 +1093,15 @@ function buildSchedulePlainText(schedule) {
     `${CALENDAR_TYPES[schedule.type].label} · Curso ${schedule.academicYear} (${CALCULATION_MODES[schedule.calculationMode]?.label ?? schedule.calculationMode})`,
     "",
   ];
+  const footnotes = [];
   for (const [index, event] of schedule.events.entries()) {
     let dateText = event.webValue;
-    if (event.kind === "single" || event.collapsed) {
+    if (event.id === "census_claim_period") {
+      if (event.footnote) {
+        dateText += "*";
+        footnotes.push(`* ${event.footnote}`);
+      }
+    } else if (event.kind === "single" || event.collapsed) {
       dateText = `${formatDateInput(event.startDate)} (${formatDateLong(event.startDate)})`;
     } else if (event.kind === "range") {
       dateText = `${formatDateInput(event.startDate)} al ${formatDateInput(event.endDate)}`;
@@ -1100,6 +1117,7 @@ function buildSchedulePlainText(schedule) {
     }
     lines.push(`${index + 1}. ${event.label}: ${dateText}`);
   }
+  if (footnotes.length) lines.push("", ...footnotes);
   return lines.join("\n");
 }
 

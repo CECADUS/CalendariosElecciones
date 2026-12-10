@@ -192,4 +192,17 @@ await runTest("selecciona el curso por la convocatoria y comunica si está pendi
   assert.equal(find('[data-voting-id="1"]').value, "02/02/2027");
 });
 
+await runTest("enlaza el intervalo con su nota al pie solo mientras haya interrupciones", async () => {
+  const find = await mount("group");
+  changeConvocation(find, "10/12/2026", "picker");
+  find("[data-calculate]").dispatch("click");
+  const output = find("[data-output-body]");
+  assert.ok(output.querySelector('[href="#census-claim-footnote"]'));
+  assert.ok(output.querySelector("#census-claim-footnote"));
+  changeConvocation(find, "03/11/2026", "picker");
+  find("[data-calculate]").dispatch("click");
+  assert.equal(output.querySelector('[href="#census-claim-footnote"]'), null);
+  assert.equal(output.querySelector("#census-claim-footnote"), null);
+});
+
 if (failures) process.exitCode = 1;

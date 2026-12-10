@@ -168,17 +168,24 @@ export function parseExcludedDates(rawValue) {
 }
 
 const holidays = new Set();
-const vacations = new Set();
+const vacations = new Map();
 const exams = new Set();
+// El importador guarda las vacaciones en este orden para cada curso académico.
+const vacationReasons = ["las vacaciones de Navidad", "las vacaciones de Semana Santa",
+  "la Feria de Sevilla", "las vacaciones de verano"];
 for (const calendar of Object.values(academicCalendars)) {
   for (const date of calendar.holidays) holidays.add(date);
-  for (const [start, end] of calendar.vacations) expandDateRange(parseDateInput(start), parseDateInput(end), vacations);
+  for (const [index, [start, end]] of calendar.vacations.entries()) {
+    for (let date = parseDateInput(start); isoDate(date) <= end; date = dayAfter(date)) {
+      vacations.set(isoDate(date), vacationReasons[index]);
+    }
+  }
   for (const [start, end] of calendar.exams) expandDateRange(parseDateInput(start), parseDateInput(end), exams);
 }
 
 export function getCalendarDays(excludedDatesInput = []) {
   const { set, invalid } = parseExcludedDates(excludedDatesInput);
-  const administrative = new Set([...holidays, ...vacations, ...set]);
+  const administrative = new Set([...holidays, ...vacations.keys(), ...set]);
   return { administrative, electoral: new Set([...administrative, ...exams]), invalid };
 }
 
@@ -808,10 +815,43 @@ function buildDepartmentSchedule({ convocationDate, votingDates, academicYear, d
 }
 
 // Las plantillas PDF y la web deben mostrar cuándo se reanuda cada plazo de participación.
+function censusClaimFootnote(start, end, days) {
+  const interruptions = [];
+  let current;
+  for (let date = start; date <= end; date = dayAfter(date)) {
+    const key = isoDate(date);
+    let reason = vacations.get(key);
+    if (!reason && exams.has(key)) reason = "el periodo de exámenes";
+    if (!reason && days.electoral.has(key)) {
+      reason = holidays.has(key) ? "los festivos oficiales" : "los días inhábiles añadidos";
+    }
+    if (!reason) {
+      current = null;
+    } else if (current?.reason === reason) {
+      current.end = date;
+    } else {
+      current = { reason, start: date, end: date };
+    }
+    // Los fines de semana pueden formar parte de un cierre, pero por sí solos no precisan nota.
+    if (current && date.getDay() !== 0 && date.getDay() !== 6 && interruptions.at(-1) !== current) {
+      interruptions.push(current);
+    }
+  }
+  if (!interruptions.length) return "";
+  const causes = interruptions.map(({ reason, start, end }) => `${reason} (${formatRangeCompact(start, end)})`);
+  return `El plazo de reclamaciones al censo se interrumpe por ${new Intl.ListFormat("es").format(causes)}.`;
+}
+
 function showInterruptedPeriods(schedule, days) {
-  const participantRanges = new Set(["census_claim_period", "candidacy_submission_period", "candidacy_claim_period",
+  const participantRanges = new Set(["candidacy_submission_period", "candidacy_claim_period",
     "early_voting", "results_claim_period"]);
   for (const event of schedule.events) {
+    if (event.id === "census_claim_period") {
+      event.pdfValue = `Del ${event.pdfValue}`;
+      event.webValue = event.pdfValue;
+      event.footnote = censusClaimFootnote(event.startDate, event.endDate, days);
+      continue;
+    }
     if (!participantRanges.has(event.id)) continue;
     for (const entry of event.entries ?? [event]) {
       const blocks = [];
